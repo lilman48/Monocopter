@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+build/
+dist/
+
+# PlatformIO
+.pio/
+
+# Superpowers scratch
+.superpowers/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
