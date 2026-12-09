@@ -61,7 +61,8 @@ credit the inspiration clearly.
 - **Budget:** owner's target is ~$250. The full parts list (including a
   transmitter and charger the owner doesn't have yet) is estimated at
   $350–400, so purchases are staged by phase and optional parts are deferred
-  (see §5 "Budget"). *Open: is $250 a hard cap?*
+  (see §5 "Budget"). The owner confirmed $250 can stretch somewhat; prefer
+  the savings levers where they don't hurt performance or safety.
 - **Printing:** owner has a Creality K1C (220 × 220 × 250 mm) and access to a
   larger printer. Parts must fit the K1C unless there's a strong reason;
   the duct for 5" props (~130 mm inside) fits comfortably.
@@ -189,4 +190,4 @@ layout, plotting style, CI setup.
 
 ## 9. Open questions for the owner
 
-1. Is ~$250 a hard cap, or a target that can stretch if spread over phases?
+None at this time.
