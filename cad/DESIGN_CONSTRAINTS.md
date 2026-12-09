@@ -71,7 +71,8 @@ steps. Body +x is the "front" of the vehicle — mark it on the part.
 | Teensy 4.1 | 61 × 18 mm; **no mounting holes** — design a clip/cradle | CONFIRM | |
 | microSD slot | reachable without disassembly | TARGET | You'll pull logs after every flight |
 | USB port | reachable without disassembly | TARGET | Firmware updates |
-| Battery | 4S LiPo ~1500–2200 mAh (≈ 105 × 35 × 35 mm for 2200) | CONFIRM | Removable without tools; strap + tray |
+| Battery | 4S 1500 mAh LiPo, ≥ 75C, XT60, "brick" shape. Design to **75 × 35 × 40 mm, 190 g** (CNHL MiniStar 4S 1500 120C, the largest common pack) | TARGET | Fits most 4S 1500 packs (73–75 × 34–35 × 36–40 mm, 165–192 g) |
+| Battery bay | inside **78 × 38 × 43 mm**, open at one end for the XT60 lead (allow ~15 mm), slots for a 20 mm strap | TARGET | 1.5–3 mm clearance per side; packs swell slightly with age |
 | Battery position | centered on the axis | HARD | Biggest single mass |
 | Antenna (RC receiver) | outside the carbon/metal parts, away from ESC wires | TARGET | Link reliability |
 | ESP32 (phase 8) | reserve ~25 × 20 mm space | TARGET | Ground station link later |
