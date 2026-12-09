@@ -25,8 +25,19 @@ def params_hash(params_dir: Path) -> str:
     return h.hexdigest()[:12]
 
 
+SIGNIFICANT_DIGITS = 7  # float32 precision; hides last-bit differences between machines
+_ZERO_TOL = 1e-9  # entries smaller than this fraction of the matrix's largest are zero
+
+
 def _f(v: float) -> str:
-    return f"{float(v):.9e}f"
+    return f"{float(v):.{SIGNIFICANT_DIGITS - 1}e}f"
+
+
+def _clean(m: np.ndarray) -> np.ndarray:
+    """Snap numerical-noise entries (e.g. 1e-15 cross-couplings) to exactly zero."""
+    m = np.asarray(m, dtype=float)
+    scale = np.max(np.abs(m)) if m.size else 0.0
+    return np.where(np.abs(m) < _ZERO_TOL * scale, 0.0, m)
 
 
 def _array_1d(name: str, values: np.ndarray, comment: str) -> str:
@@ -35,7 +46,7 @@ def _array_1d(name: str, values: np.ndarray, comment: str) -> str:
 
 
 def _array_2d(name: str, m: np.ndarray, comment: str) -> str:
-    rows = ",\n".join("    {" + ", ".join(_f(v) for v in row) + "}" for row in m)
+    rows = ",\n".join("    {" + ", ".join(_f(v) for v in row) + "}" for row in _clean(m))
     return (
         f"// {comment}\n"
         f"constexpr float {name}[{m.shape[0]}][{m.shape[1]}] = {{\n{rows}\n}};\n"

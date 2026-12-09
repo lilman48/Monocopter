@@ -30,7 +30,11 @@ Design rules and dimensions: [`cad/DESIGN_CONSTRAINTS.md`](cad/DESIGN_CONSTRAINT
 
 ## Simulation
 
-*(Coming in phase 1.)*
+Before building, the vehicle was flown in a Python simulation that models its
+physics, designs the controller (LQR), and generates the controller gains for
+the flight firmware. **[Read the simulation write-up →](docs/simulation.md)**
+
+![Altitude step in simulation](docs/images/sim/altitude_step.png)
 
 ## Build log
 
@@ -40,8 +44,8 @@ Design rules and dimensions: [`cad/DESIGN_CONSTRAINTS.md`](cad/DESIGN_CONSTRAINT
 
 | # | Phase | Status |
 |---|---|---|
-| 0 | Repo foundation | 🟡 In progress |
-| 1 | Concept design + simulation v0 | 🟡 In progress |
+| 0 | Repo foundation | ✅ Done |
+| 1 | Concept design + simulation v0 | 🟡 Simulation done, concept CAD in progress |
 | 2 | Bench testing (thrust stand) | ⚪ Not started |
 | 3 | Detailed CAD + build | ⚪ Not started |
 | 4 | Firmware bring-up | ⚪ Not started |

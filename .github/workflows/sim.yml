@@ -16,3 +16,5 @@ jobs:
         run: pip install -e "sim[dev]"
       - name: Test
         run: pytest sim/tests
+      - name: Check generated gains are up to date
+        run: python -m monocopter_sim design --check

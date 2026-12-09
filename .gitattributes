@@ -1,0 +1,4 @@
+# Generated and parameter files keep LF endings on every OS so that
+# `python -m monocopter_sim design --check` gives the same answer everywhere.
+firmware/include/gains_generated.h text eol=lf
+params/*.yaml text eol=lf

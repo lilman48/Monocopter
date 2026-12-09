@@ -24,12 +24,14 @@ def _initializer(text, name):
 
 def test_header_roundtrip(rendered):
     gains, _, text, _ = rendered
-    np.testing.assert_allclose(
-        _initializer(text, "K_HOVER").reshape(5, 9), gains.k_hover, rtol=1e-6
-    )
-    np.testing.assert_allclose(
-        _initializer(text, "K_POS").reshape(2, 6), gains.k_pos, rtol=1e-6
-    )
+    for name, k in (("K_HOVER", gains.k_hover), ("K_POS", gains.k_pos)):
+        # Noise-level entries (< 1e-9 of the largest gain) are written as 0.
+        np.testing.assert_allclose(
+            _initializer(text, name).reshape(k.shape),
+            k,
+            rtol=1e-6,
+            atol=1e-9 * np.abs(k).max(),
+        )
 
 
 def test_header_deterministic(rendered):
@@ -50,3 +52,17 @@ def test_hash_ignores_windows_line_endings(params_dir, tmp_path):
         text = (params_dir / name).read_text()
         (tmp_path / name).write_bytes(text.replace("\n", "\r\n").encode())
     assert params_hash(tmp_path) == params_hash(params_dir)
+
+
+def test_header_insensitive_to_float_noise(rendered):
+    """Different machines' linear-algebra libraries differ in the last bits."""
+    from monocopter_sim.lqr import Gains
+
+    gains, h, text, (p, cfg) = rendered
+    rng = np.random.default_rng(0)
+
+    def jitter(m):
+        return m * (1 + 1e-13 * rng.standard_normal(m.shape)) + 1e-15
+
+    noisy = Gains(jitter(gains.k_hover), jitter(gains.k_pos), gains.u_trim)
+    assert render_gains_header(noisy, p, cfg, h) == text
