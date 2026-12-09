@@ -48,7 +48,9 @@ def test_yaw_frame(setup):
     ctrl = _controller(setup)
     ctrl.step(x, Setpoint(), DT)
     roll_sp, pitch_sp = ctrl.attitude_setpoint
-    assert abs(roll_sp) > 0.01
+    # Facing +y (yaw 90 deg) and short of the setpoint in world x, the vehicle
+    # must move toward its own left (body -y), which needs positive roll.
+    assert roll_sp > 0.01
     assert abs(pitch_sp) < 1e-9
 
 
@@ -71,3 +73,11 @@ def test_outputs_clamped(setup):
     u = _controller(setup).step(x, Setpoint(), DT)
     assert np.all(np.abs(u[:4]) <= 0.1745 + 1e-12)
     assert 0 <= u[OMEGA_CMD] <= 3665
+
+
+def test_motor_floor_when_far_above_setpoint(setup):
+    p, _, _ = setup
+    x, _ = hover_trim(p)
+    x[Z] = 2.0  # 2 m above the setpoint
+    u = _controller(setup).step(x, Setpoint(), DT)
+    assert u[OMEGA_CMD] >= 0.6 * p.hover_omega_rad_s - 1e-9

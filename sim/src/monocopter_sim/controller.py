@@ -33,6 +33,9 @@ class CascadedController:
         self.p = p
         self.gains = gains
         self.cfg = cfg
+        # Floor on motor speed in flight: vane lift scales with thrust, so
+        # dropping the motor would also drop all attitude control.
+        self.omega_min = cfg.omega_min_frac_hover * p.hover_omega_rad_s
         self.reset()
 
     def reset(self) -> None:
@@ -57,7 +60,7 @@ class CascadedController:
         self.attitude_setpoint = (float(roll_sp), float(pitch_sp))
 
         # Hover loop: attitude + altitude.
-        e_z = x_meas[dyn.Z] - sp.z
+        e_z = float(np.clip(x_meas[dyn.Z] - sp.z, -cfg.z_err_max_m, cfg.z_err_max_m))
         self.z_int = float(np.clip(self.z_int + e_z * dt, -cfg.z_int_limit, cfg.z_int_limit))
         e_hover = np.array(
             [
@@ -75,5 +78,5 @@ class CascadedController:
         u = g.u_trim - g.k_hover @ e_hover
         vmax = self.p.vane_max_angle_rad
         u[:4] = np.clip(u[:4], -vmax, vmax)
-        u[dyn.OMEGA_CMD] = np.clip(u[dyn.OMEGA_CMD], 0.0, self.p.omega_max_rad_s)
+        u[dyn.OMEGA_CMD] = np.clip(u[dyn.OMEGA_CMD], self.omega_min, self.p.omega_max_rad_s)
         return u
