@@ -56,7 +56,11 @@ The controller has two layers, like the reference project:
 2. **Position loop** — to move sideways, the vehicle has to lean. This loop
    turns "I'm 0.5 m from where I should be" into "lean 5° forward".
 
-Both are designed with **LQR (linear-quadratic regulator)**. Instead of hand-
+Two safety limits sit on top: the motor is never commanded below 60 % of hover
+speed in flight (the vanes need airflow to steer), and large height changes are
+turned into a steady climb or descent instead of a sudden lurch.
+
+Both loops are designed with **LQR (linear-quadratic regulator)**. Instead of hand-
 tuning dozens of gains, you state how far each quantity is allowed to stray
 (e.g. "roll within 0.05 rad", "vanes within 10°") in
 [`params/controller.yaml`](../params/controller.yaml), and LQR computes the best

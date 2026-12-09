@@ -33,6 +33,22 @@ def _positive(data: dict, dotted: str) -> float:
     return float(value)
 
 
+def _ranged(data: dict, dotted: str, lo: float, hi: float, unit_hint: str) -> float:
+    """A positive number within a plausible range; outside it is almost always
+    a unit slip (degrees for radians, mm for metres, rpm for rad/s)."""
+    value = _positive(data, dotted)
+    if not lo <= value <= hi:
+        raise ValueError(
+            f"'{dotted}' is {value}, outside the plausible range {lo:g}-{hi:g}: "
+            f"it must be in {unit_hint}"
+        )
+    return value
+
+
+_ANGLE = (1e-3, math.pi / 2, "radians, not degrees (10 deg = 0.1745 rad)")
+_LENGTH = (0.005, 1.0, "metres, not millimetres (130 mm = 0.13 m)")
+
+
 def _load_yaml(path: Path) -> dict:
     data = yaml.safe_load(Path(path).read_text())
     if not isinstance(data, dict):
@@ -90,19 +106,29 @@ def load_vehicle_params(path: Path) -> VehicleParams:
     return VehicleParams(
         mass_kg=mass,
         inertia_kg_m2=np.array(
-            [_positive(d, f"inertia_kg_m2.{k}") for k in ("xx", "yy", "zz")]
+            [
+                _ranged(d, f"inertia_kg_m2.{k}", 1e-5, 1.0,
+                        "kg*m^2 (Onshape g*mm^2 / 1e9)")
+                for k in ("xx", "yy", "zz")
+            ]
         ),
-        thrust_coeff=_positive(d, "motor.thrust_coeff_n_per_rad_s2"),
-        motor_time_constant_s=_positive(d, "motor.time_constant_s"),
-        omega_max_rad_s=_positive(d, "motor.omega_max_rad_s"),
-        duct_inner_diameter_m=_positive(d, "duct.inner_diameter_m"),
-        vane_area_m2=_positive(d, "vanes.area_m2"),
-        vane_lift_slope_per_rad=_positive(d, "vanes.lift_slope_per_rad"),
-        vane_arm_below_com_m=_positive(d, "vanes.arm_below_com_m"),
-        vane_radius_from_axis_m=_positive(d, "vanes.radius_from_axis_m"),
-        vane_max_angle_rad=_positive(d, "vanes.max_angle_rad"),
-        gravity_m_s2=_positive(d, "environment.gravity_m_s2"),
-        air_density_kg_m3=_positive(d, "environment.air_density_kg_m3"),
+        thrust_coeff=_ranged(d, "motor.thrust_coeff_n_per_rad_s2", 1e-9, 1e-3,
+                             "N/(rad/s)^2, with speed in rad/s not rpm"),
+        motor_time_constant_s=_ranged(d, "motor.time_constant_s", 1e-3, 1.0,
+                                      "seconds, not milliseconds"),
+        omega_max_rad_s=_ranged(d, "motor.omega_max_rad_s", 100, 10_000,
+                                "rad/s, not rpm (rpm * 2*pi/60)"),
+        duct_inner_diameter_m=_ranged(d, "duct.inner_diameter_m", *_LENGTH),
+        vane_area_m2=_ranged(d, "vanes.area_m2", 1e-5, 0.05,
+                             "m^2, not mm^2 (1800 mm^2 = 0.0018 m^2)"),
+        vane_lift_slope_per_rad=_ranged(d, "vanes.lift_slope_per_rad", 0.1, 8.0,
+                                        "per radian, not per degree"),
+        vane_arm_below_com_m=_ranged(d, "vanes.arm_below_com_m", *_LENGTH),
+        vane_radius_from_axis_m=_ranged(d, "vanes.radius_from_axis_m", *_LENGTH),
+        vane_max_angle_rad=_ranged(d, "vanes.max_angle_rad", *_ANGLE),
+        gravity_m_s2=_ranged(d, "environment.gravity_m_s2", 9.0, 10.5, "m/s^2"),
+        air_density_kg_m3=_ranged(d, "environment.air_density_kg_m3", 0.5, 1.5,
+                                  "kg/m^3"),
     )
 
 
@@ -120,12 +146,14 @@ class ControllerConfig:
     tilt_max_rad: float
     z_int_limit: float
     xy_int_limit: float
+    z_err_max_m: float
+    omega_min_frac_hover: float
 
 
 def load_controller_config(path: Path) -> ControllerConfig:
     d = _load_yaml(path)
-    vane = _positive(d, "hover.max_input.vane")
-    tilt = _positive(d, "position.max_input.tilt")
+    vane = _ranged(d, "hover.max_input.vane", *_ANGLE)
+    tilt = _ranged(d, "position.max_input.tilt", *_ANGLE)
     return ControllerConfig(
         rate_hz=_positive(d, "rate_hz"),
         hover_max_state=np.array(
@@ -136,7 +164,11 @@ def load_controller_config(path: Path) -> ControllerConfig:
             [_positive(d, f"position.max_state.{k}") for k in POS_STATE_KEYS]
         ),
         pos_max_input=np.array([tilt, tilt]),
-        tilt_max_rad=_positive(d, "limits.tilt_max_rad"),
+        tilt_max_rad=_ranged(d, "limits.tilt_max_rad", 1e-3, 0.5,
+                             "radians, not degrees (max 0.5 rad = 29 deg)"),
         z_int_limit=_positive(d, "limits.z_int_limit"),
         xy_int_limit=_positive(d, "limits.xy_int_limit"),
+        z_err_max_m=_ranged(d, "limits.z_err_max_m", 0.01, 5.0, "metres"),
+        omega_min_frac_hover=_ranged(d, "limits.omega_min_frac_hover", 0.1, 0.95,
+                                     "a fraction of hover speed (0.6 = 60%)"),
     )
