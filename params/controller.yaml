@@ -1,0 +1,19 @@
+# Controller design settings. LQR weights use Bryson's rule:
+#   Q_ii = 1 / max_state_i^2,  R_ii = 1 / max_input_i^2
+# i.e. "how far is each quantity allowed to stray before it really matters".
+# Smaller max = the controller fights harder to keep that quantity on target.
+
+rate_hz: 200
+
+hover:          # attitude + altitude loop
+  max_state: {roll: 0.05, pitch: 0.05, yaw: 0.2, p: 0.5, q: 0.5, r: 1.0, z: 0.1, vz: 0.5, z_int: 0.2}
+  max_input: {vane: 0.1745, omega: 600}
+
+position:       # outer loop: position -> roll/pitch setpoints
+  max_state: {x: 0.3, y: 0.3, vx: 0.5, vy: 0.5, x_int: 0.5, y_int: 0.5}
+  max_input: {tilt: 0.1}
+
+limits:
+  tilt_max_rad: 0.1     # largest roll/pitch setpoint the position loop may ask for
+  z_int_limit: 0.5      # altitude integrator clamp (m*s)
+  xy_int_limit: 0.6     # position integrator clamp (m*s)
