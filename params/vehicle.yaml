@@ -1,0 +1,29 @@
+# Physical parameters of the monocopter. SI units; key names carry the unit.
+# Values marked ESTIMATE are placeholders until replaced by CAD (Onshape mass
+# properties) or thrust-stand measurements. See params/README.md.
+
+mass_kg: 0.97                         # ESTIMATE: reference build weighed 0.968 kg
+
+inertia_kg_m2:                        # ESTIMATE: solid-cylinder approximation
+  xx: 0.009
+  yy: 0.009
+  zz: 0.004
+
+motor:                                # both motors combined (coaxial pair)
+  thrust_coeff_n_per_rad_s2: 1.75e-6  # ESTIMATE: 2 x ~1.2 kgf at ~35k rpm
+  time_constant_s: 0.035              # ESTIMATE: reference thesis step test
+  omega_max_rad_s: 3665               # ESTIMATE: ~35k rpm loaded on 4S
+
+duct:
+  inner_diameter_m: 0.13              # ESTIMATE: 5" props + tip clearance
+
+vanes:
+  area_m2: 0.0018                     # ESTIMATE: 30 mm chord x 60 mm span
+  lift_slope_per_rad: 3.5             # ESTIMATE: low-aspect-ratio thin airfoil
+  arm_below_com_m: 0.10               # ESTIMATE: COM to vane hinge line
+  radius_from_axis_m: 0.035           # ESTIMATE: motor axis to vane center
+  max_angle_rad: 0.1745               # +/-10 deg, linear lift region
+
+environment:
+  gravity_m_s2: 9.81
+  air_density_kg_m3: 1.225
