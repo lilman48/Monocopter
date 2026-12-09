@@ -1,6 +1,6 @@
 # Monocopter — Design Document
 
-*Status: draft for review · 2026-12-09*
+*Status: draft for owner approval · 2026-12-09*
 
 ## 1. Intent
 
@@ -58,6 +58,22 @@ credit the inspiration clearly.
 - **Thrust-to-weight:** at least 2:1 at full throttle for control margin.
 - **No MATLAB.** Everything is Python (free).
 - **Indoor operation:** optical flow needs a textured floor and decent light.
+- **Budget:** owner's target is ~$250. The full parts list (including a
+  transmitter and charger the owner doesn't have yet) is estimated at
+  $350–400, so purchases are staged by phase and optional parts are deferred
+  (see §5 "Budget"). *Open: is $250 a hard cap?*
+- **Printing:** owner has a Creality K1C (220 × 220 × 250 mm) and access to a
+  larger printer. Parts must fit the K1C unless there's a strong reason;
+  the duct for 5" props (~130 mm inside) fits comfortably.
+- **CAD:** Onshape. The repo links to the public Onshape document and carries
+  STEP/STL exports and renders; mass, center of mass and inertia come from
+  Onshape's Mass Properties tool into `params/vehicle.yaml`.
+- **Owner experience:** has soldered and has flown a drone; has not built one.
+  Docs must include a wiring diagram, pinout, step-by-step bring-up checklist
+  and LiPo safety notes.
+- **Two computers:** the owner works on two machines with GitHub Desktop.
+  Everything lives in GitHub (code, exports, docs) or Onshape (CAD), so
+  nothing important stays on one machine.
 
 ## 4. Approaches considered
 
@@ -119,6 +135,17 @@ Same principle as the reference, owner's own design:
   takeoff / land / setpoint commands, recording. Uses the same packet format as
   the SD logs. The RC kill switch stays in charge.
 
+### Budget (estimates, to be priced properly in the parts list)
+| Stage | Items | Est. |
+|---|---|---|
+| Phases 1–2 (bench) | 2 motors, 2 ESCs, props, Teensy 4.1, 4S LiPo, charger, load cell + HX711 | ~$190 |
+| Phases 3–6 (fly) | BNO085, VL53L1X, 4 servos, ELRS transmitter + receiver, wiring, filament | ~$160 |
+| Phase 7 (stretch) | PMW3901 optical flow | ~$20 |
+| Phase 8 | ESP32 | ~$8 |
+
+Savings levers if $250 is a hard cap: cheaper servos, a 4-in-1 ESC, a used
+or borrowed transmitter, skipping the optical-flow sensor.
+
 ### Test rigs (owner designs in CAD — portfolio pieces in their own right)
 1. **Thrust stand:** motor pair + duct on a load cell to measure thrust vs
    throttle/RPM and the motor time constant → feeds the sim.
@@ -162,4 +189,4 @@ layout, plotting style, CI setup.
 
 ## 9. Open questions for the owner
 
-*(to be filled in after review)*
+1. Is ~$250 a hard cap, or a target that can stretch if spread over phases?
