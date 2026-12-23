@@ -56,9 +56,9 @@ box(6, 72, 26, 22, "4S LiPo 1500 mAh", ["14.8 V nominal", "16.8 V full", "XT60"]
     color="#e8eefc")
 box(40, 78, 30, 16, "UBEC 5 V / 5 A", ["in: battery", "out: 5 V servo + logic"], color="#fff3e6")
 box(84, 55, 44, 40, "Teensy 4.1", [
-    "VIN   <- 5 V via Schottky diode",
+    "VIN   <- 5 V via Schottky diode, -> receiver",
     "0/1   Serial1 <-> receiver (CRSF)",
-    "2-5   PWM -> servos 1-4 (333 Hz)",
+    "2-5   PWM -> servos 1-4 (200 Hz)",
     "10-13 SPI   -> PMW3901 (CS 10)",
     "15    -> BNO085 RST",
     "16/17 Wire1 -> VL53L1X",
@@ -68,8 +68,8 @@ box(84, 55, 44, 40, "Teensy 4.1", [
     "33    -> buzzer (optional)",
     "SD    built-in: flight logs",
 ], color="#e9f6ec")
-box(136, 80, 20, 14, "ELRS receiver", ["CRSF 420k", "5 V"], color="#f3eefc")
-box(136, 58, 20, 16, "BNO085 IMU", ["I2C 0x4A", "under battery", "cage, on axis"],
+box(136, 80, 20, 14, "ELRS receiver", ["CRSF 420k", "5 V from VIN"], color="#f3eefc")
+box(136, 58, 20, 16, "BNO085 IMU", ["I2C 0x4A", "under core", "plate, on axis"],
     color="#f3eefc")
 box(40, 56, 30, 14, "Voltage divider", ["10 k over 1.5 k", "16.8 V -> 2.19 V"])
 
@@ -91,7 +91,7 @@ wire([(32, 76), (36, 76), (36, 63), (40, 63)], POWER, "BAT+", at=0.6)
 wire([(40, 19), (48, 19)], POWER, "3 ph x2", lw=1.8)
 wire([(70, 86), (78, 86), (78, 88), (84, 88)], FIVE, "5 V", at=0.0)
 wire([(70, 81), (76, 81), (76, 40), (95, 40), (95, 30)], FIVE, "5 V servo bus (pylons 2 & 4)", at=0.7)
-wire([(78, 86), (78, 98), (146, 98), (146, 94)], FIVE, "5 V", at=0.5)
+wire([(106, 95), (106, 98), (146, 98), (146, 94)], FIVE, "VIN (after the diode, also on USB)", at=0.5)
 # Signals
 wire([(70, 63), (84, 63)], SIG, "A17", dy=-3)
 wire([(128, 89), (136, 89)], SIG, "UART", dy=0.5)

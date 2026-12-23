@@ -45,6 +45,10 @@ void logService() {
   if (!ok) return;
   static uint32_t last_flush = 0;
   const size_t used = (head - tail + kBuf) % kBuf;
+  // Writing while the card is busy blocks for up to a few hundred ms, which
+  // would stall the 200 Hz control loop. The 32 KB buffer holds about 2.4 s
+  // of log, so skip this pass and try again next loop.
+  if (SD.sdfs.card()->isBusy()) return;
   if (used >= 512) {
     uint8_t block[512];
     for (size_t i = 0; i < 512; ++i) {

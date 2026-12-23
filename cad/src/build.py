@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 import cadquery as cq
@@ -31,30 +32,45 @@ from dims import D  # noqa: E402
 
 CAD = HERE.parent
 
-# Printed parts: one STL per distinct part, with print orientation (rotation
-# about x in degrees, applied before dropping onto the bed) and the count.
+# Printed parts: print orientation and count. rx/ry rotate the part (degrees)
+# before it is dropped onto the bed. allowed_overhang_mm2 is how much
+# downward-facing area steeper than 50 deg printcheck.py accepts (hole tops and
+# short bridges); the note is what the build guide tells you.
+@dataclass(frozen=True)
+class Plan:
+    rx: float
+    ry: float
+    qty: int
+    allowed_overhang_mm2: float
+    note: str
+
+
 PRINT_PLAN = {
-    "duct": (0, 1, "upright, lip up; tree supports under the servo cradles"),
-    "motor_hub": (0, 1, "upright; supports under the upper plate"),
-    "vane_1": (0, 4, "standing on the inner tip, stub up; 100% infill"),
-    "leg_1": (0, 1, "leg 1 carries the sensor bracket; print on its side"),
-    "leg_2": (0, 3, "print on its side; 5 walls"),
-    "pylon_1": (0, 4, "lying on the side; 4 walls"),
-    "pod_shell": (0, 1, "upright"),
-    "pod_dome": (180, 1, "upside down on the rim, or upright with the apex supported"),
-    "pod_bowl": (180, 1, "upside down on the rim"),
-    "core_plate": (180, 1, "upside down (plate on the bed, rails up)"),
-    "avionics_box": (0, 1, "upright"),
+    "duct": Plan(0, 0, 1, 900, "upright, lip up; no supports (short bridges over the servo frames)"),
+    "motor_hub": Plan(0, 0, 1, 250, "lower plate on the bed"),
+    "motor_hub_top": Plan(0, 0, 1, 0, "flat"),
+    "vane_1": Plan(0, -90, 4, 60, "standing on the inner tip, stub up"),
+    "leg_1": Plan(90, 0, 4, 150, "on its side"),
+    "sensor_bracket": Plan(90, 0, 1, 120, "back plate on the bed; sensor windows bridge"),
+    "pylon_1": Plan(90, 0, 4, 40, "flat on its side"),
+    "pod_shell": Plan(0, 0, 1, 300, "upright"),
+    "pod_dome": Plan(0, 0, 1, 1200, "upright on its rim; the 26 mm cap inside the apex is a bridge"),
+    "pod_bowl": Plan(180, 0, 1, 200, "upside down on the rim"),
+    "core_plate": Plan(180, 0, 1, 900, "upside down: plate on the bed, rails up"),
+    "avionics_box": Plan(0, 0, 1, 150, "upright"),
 }
 
 
-def _place_for_print(shape: cq.Workplane, rx: float, name: str) -> cq.Workplane:
+def place_for_print(shape: cq.Workplane, rx: float, ry: float, name: str) -> cq.Workplane:
     s = shape
-    if name.startswith(("leg", "pylon")):
-        # Lay it down on its flat side: rotate the station back to +x, then lay on y.
-        s = s.rotate((0, 0, 0), (1, 0, 0), 90)
+    # Turn the part back to its +x station first (legs, pylons, vanes are built
+    # on the 45 deg diagonal or on +x).
+    if name.startswith(("leg", "pylon", "sensor")):
+        s = s.rotate((0, 0, 0), (0, 0, 1), -45)
     if rx:
         s = s.rotate((0, 0, 0), (1, 0, 0), rx)
+    if ry:
+        s = s.rotate((0, 0, 0), (0, 1, 0), ry)
     bb = s.val().BoundingBox()
     return s.translate((-(bb.xmin + bb.xmax) / 2, -(bb.ymin + bb.ymax) / 2, -bb.zmin))
 
@@ -67,16 +83,14 @@ def export(items) -> None:
         asm.add(it.shape, name=it.name, color=cq.Color(*it.color))
     asm.save(str(CAD / "step" / "monocopter_assembly.step"))
     by_name = {it.name: it for it in items}
-    for name, (rx, qty, _) in PRINT_PLAN.items():
+    for name, plan in PRINT_PLAN.items():
         it = by_name[name]
-        base = name if qty == 1 and not name.endswith("_1") else name.rsplit("_", 1)[0]
-        if name == "leg_1":
-            base = "leg_with_sensor_bracket"
+        base = name[:-2] if name.endswith("_1") else name
         cq.exporters.export(it.shape, str(CAD / "step" / f"{base}.step"))
-        placed = _place_for_print(it.shape, rx, name)
+        placed = place_for_print(it.shape, plan.rx, plan.ry, name)
         cq.exporters.export(placed, str(CAD / "stl" / f"{base}.stl"),
                             tolerance=0.05, angularTolerance=0.15)
-        print(f"  {base}: STEP + STL (x{qty})")
+        print(f"  {base}: STEP + STL (x{plan.qty})")
 
 
 def mass_report(items) -> dict:
@@ -163,13 +177,13 @@ def main() -> int:
         for name, v, unit, req in checks.clearances():
             print(f"  {name:34s}{v:8.1f} {unit:3s} {req}")
         bad = []
-        for deflect in (0.0, 25.0, -25.0):
+        for deflect in checks.DEFLECTION_CASES:
             bad += checks.interferences(deflect)
         if bad:
             for a, b, v in bad:
                 print(f"  INTERFERENCE {a} x {b}: {v:.1f} mm3")
             return 1
-        print("  no interference at 0 and ±25 deg vane deflection")
+        print("  no interference at 0 and ±25 deg vane deflection (together and alternating)")
     export(items)
     mass_report(items)
     if not args.no_render:

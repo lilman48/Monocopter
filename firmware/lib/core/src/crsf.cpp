@@ -72,6 +72,7 @@ void CrsfParser::decode() {
     last_was_rc_ = true;
   } else if (type == kTypeLinkStats) {
     rssi_ = -static_cast<int8_t>(p[0]);  // uplink RSSI antenna 1, sent as positive dBm
+    stats_seen_ = true;
     lq_ = p[2];                           // uplink link quality, %
   }
 }

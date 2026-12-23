@@ -15,7 +15,15 @@
 namespace mono {
 
 struct EstimatorConfig {
-  float range_offset_m = 0.088f;   // range reading when the vehicle sits on its legs
+  // Sensor positions in the body frame, from the axis at floor level (m).
+  // Both sensors sit on the leg-1 bracket, 0.1 m off the axis, so tilting the
+  // vehicle moves them up/down and yawing it slides them sideways.
+  float range_pos[3] = {0.0534f, 0.0767f, 0.0865f};  // VL53L1X lens
+  float flow_pos[3] = {0.0647f, 0.0880f, 0.0865f};   // PMW3901 lens
+  // Height of the centre of mass above the floor when landed (cad/mass_properties.md).
+  // The estimate tracks the COM (what the controller was designed around),
+  // offset so that it reads 0 sitting level on the legs.
+  float com_z = 0.209f;
   float range_max_m = 2.5f;        // ignore readings beyond this (short mode)
   float alt_alpha = 0.30f;         // altitude correction gain per range sample
   float alt_beta_per_s = 3.0f;     // vertical-speed correction gain (1/s) per sample
@@ -39,6 +47,10 @@ class Estimator {
 
   // Raw laser range (m) along the body -z axis. Returns false if rejected.
   bool updateRange(float range_m);
+
+  // Height (m) of the vehicle's floor reference that a range reading implies
+  // at the current attitude (exposed for tests).
+  float heightFromRange(float range_m) const;
 
   // Flow sensor counts since the last call, already rotated into body x/y,
   // and the time they cover (s).

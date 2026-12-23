@@ -70,13 +70,13 @@ steps. Body +x is the "front" of the vehicle — mark it on the part.
 
 | Item | Value | Tag | Why |
 |---|---|---|---|
-| IMU (BNO085) | on the motor axis, as close to the COM as possible | HARD | Off-center IMU sees false accelerations |
+| IMU (BNO085) | on the motor axis, as close to the COM as possible | HARD | Off-center IMU sees false accelerations. As built: on the axis under the core plate, 125 mm above the COM (the COM is in the open inlet gap, where nothing can be mounted). The firmware uses its acceleration only for height, where the error from rotation is under 0.05 m/s² at hover rates |
 | IMU orientation | its axes aligned with body x/y/z (x toward vane 1) | HARD | Or tell the firmware the rotation |
-| IMU mounting | soft-mounted (foam/grommets), away from motors | TARGET | Vibration isolation |
+| IMU mounting | soft-mounted (foam/grommets), away from motors | TARGET | Vibration isolation. As built: M2.5 nylon standoffs with a rubber washer under each (CONFIRM board hole spacing) |
 | Teensy 4.1 | 61 × 18 mm; **no mounting holes** — design a clip/cradle | CONFIRM | |
 | microSD slot | reachable without disassembly | TARGET | You'll pull logs after every flight |
 | USB port | reachable without disassembly | TARGET | Firmware updates |
-| Battery | 4S LiPo 1500 mAh, ≤ 36 × 36 × 80 mm (stands upright in the cage) | CONFIRM | Removable without tools: 3 thumb screws hold the tail fairing |
+| Battery | 4S LiPo 1500 mAh, ≤ 36 × 36 × 76 mm (hangs upright in the open-bottom cage, held by a 20 mm strap) | CONFIRM | Removable without tools: 3 thumb screws hold the tail fairing |
 | Battery position | centered on the axis | HARD | Biggest single mass |
 | Antenna (RC receiver) | outside the carbon/metal parts, away from ESC wires | TARGET | Link reliability |
 | ESP32 (phase 8) | reserve ~25 × 20 mm space | TARGET | Ground station link later |

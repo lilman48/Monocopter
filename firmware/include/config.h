@@ -22,10 +22,19 @@ constexpr uint8_t PIN_BUZZER = 33;               // optional active buzzer (armi
 
 // ---- Rates ----------------------------------------------------------------
 constexpr uint32_t CONTROL_HZ = 200;     // must match params/controller.yaml rate_hz
-constexpr uint32_t IMU_REPORT_US = 2500; // 400 Hz rotation vector + gyro
+// BNO085 on 400 kHz I2C: three reports at 400 Hz is close to what the bus and
+// the chip's SHTP framing can carry, and dropped reports show up as jitter.
+// Attitude and gyro at 200 Hz (the control rate) and acceleration at 100 Hz
+// leave plenty of margin.
+constexpr uint32_t IMU_REPORT_US = 5000;      // rotation vector + gyro, 200 Hz
+constexpr uint32_t IMU_ACCEL_REPORT_US = 10000;  // linear acceleration, 100 Hz
 constexpr uint32_t LOG_DIVIDER = 2;      // log every 2nd control step = 100 Hz
 constexpr uint32_t CRSF_BAUD = 420000;
-constexpr uint32_t SERVO_HZ = 333;       // digital servos; use 50 for analog ones
+// Servo frame rate. 200 Hz suits most digital micro servos (and matches the
+// control rate). CONFIRM in your servo's datasheet: some take 333 Hz, analog
+// servos need 50 Hz, and too high a rate can overheat a servo that does not
+// support it.
+constexpr uint32_t SERVO_HZ = 200;
 
 // ---- RC channel map (0-based, AETR order + AUX) ----------------------------
 constexpr int CH_ROLL = 0, CH_PITCH = 1, CH_THROTTLE = 2, CH_YAW = 3;
@@ -42,6 +51,15 @@ constexpr float MAX_YAW_RATE = 1.0f;      // rad/s
 constexpr float ATT_MODE_OMEGA_FRAC = 0.85f;  // ATTITUDE mode: full stick = 85% of max speed
 constexpr float FAILSAFE_DESCENT_M_S = 0.3f;
 
+// ---- Limits -----------------------------------------------------------------
+// Highest throttle sent to the ESCs (0..1). The 2207 motors on 5" props draw
+// about 30 A each at full throttle, close to the 35 A ESC rating. Measure the
+// current on the thrust stand (docs/build-guide.md) and lower this if a motor
+// goes over about 32 A.
+constexpr float MAX_THROTTLE = 1.0f;
+// The rangefinder counts as fresh for 200 ms after its last good reading.
+constexpr uint32_t RANGE_FRESH_US = 200000;
+
 // ---- Calibration (fill in from the bring-up checklist) ---------------------
 // Battery divider: 10k over 1.5k -> 16.8 V reads as 2.19 V. CONFIRM resistor values.
 constexpr float VBAT_DIVIDER = (10.0f + 1.5f) / 1.5f;
@@ -57,8 +75,10 @@ constexpr mono::ServoCal SERVO_CAL[4] = {
 constexpr mono::MotorMap MOTOR_MAP = {229.0f, 0.04f};
 
 // IMU mounting: rows map IMU axes to body axes. Identity = IMU x toward vane 1,
-// z up. The BNO085 in the CAD sits under the battery cage, chip facing down:
-// rotated 180 deg about x.
+// z up. The BNO085 in the CAD sits on nylon standoffs under the core plate, on
+// the spin axis about 125 mm above the centre of mass, chip facing down:
+// rotated 180 deg about x. Linear acceleration measured there includes a small
+// lever-arm term when the vehicle rotates; at hover rates it is under 0.05 m/s^2.
 constexpr float IMU_TO_BODY[3][3] = {
     {1, 0, 0},
     {0, -1, 0},

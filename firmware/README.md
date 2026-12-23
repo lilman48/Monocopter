@@ -31,7 +31,7 @@ pio device monitor               # status line at 10 Hz
 ## Test without hardware
 
 ```
-make -C firmware/test_host       # 86 checks of controller, estimator, safety, CRSF, DShot
+make -C firmware/test_host       # 96 checks of controller, estimator, safety, CRSF, DShot
 pytest sim/tests                 # includes test_firmware_parity.py: the C++ controller
                                  # is compiled and checked against the Python one, then
                                  # flies the nonlinear simulation
@@ -48,6 +48,16 @@ pytest sim/tests                 # includes test_firmware_parity.py: the C++ con
 In ALT_HOLD and POS_HOLD the vehicle idles on the ground until you push the
 throttle above centre; that raises the height setpoint and it lifts off.
 
+Mode-switch rules (see `nextMode()` in `lib/core/src/modes.h`):
+
+- While armed it never drops from ALT_HOLD or POS_HOLD back to ATTITUDE. In
+  ATTITUDE the throttle stick sets motor speed directly, and with the stick
+  centred (as it is when holding height) that would cut thrust in mid air.
+  Disarm first.
+- It only enters ALT_HOLD or POS_HOLD with a rangefinder reading from the last
+  200 ms. With the switch in an altitude mode and no height reading, it stays
+  in ATTITUDE (the status line shows ATT).
+
 ## Safety logic
 
 - **Kill switch (AUX3)** stops the motors from any state. Releasing it does
@@ -55,7 +65,8 @@ throttle above centre; that raises the height setpoint and it lifts off.
 - **Arming (AUX1)** needs: the switch flipped off→on (not just left on at
   power-up), throttle low, the vehicle within 10° of level, a working IMU,
   a live radio link and > 3.6 V per cell.
-- **Radio lost > 0.3 s:** in an altitude mode above 0.3 m it descends at
+- **Radio lost > 0.3 s** (no frames, or the receiver reports 0 % link
+  quality): in an altitude mode above 0.3 m it descends at
   0.3 m/s and stops when landed (or after 8 s); otherwise motors stop.
 - **Tilt > 35° or IMU silent > 50 ms:** motors stop (crash detection).
 - **Battery < 3.3 V per cell for 2 s:** automatic landing in altitude modes.

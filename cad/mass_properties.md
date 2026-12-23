@@ -6,40 +6,42 @@ catalogue masses (CONFIRM by weighing); wiring and hardware are allowances.
 
 | Part | Type | Mass (g) | COM z (mm) |
 |---|---|---:|---:|
-| duct | printed | 177.6 | 127 |
-| motor_hub | printed | 24.6 | 137 |
-| pod_dome | printed | 26.3 | 369 |
-| pod_shell | printed | 44.9 | 317 |
-| pod_bowl | printed | 27.8 | 257 |
-| core_plate | printed | 33.7 | 319 |
-| avionics_box | printed | 18.3 | 350 |
-| vane_1 | printed | 5.9 | 75 |
+| duct | printed | 196.0 | 128 |
+| motor_hub | printed | 21.2 | 134 |
+| motor_hub_top | printed | 5.5 | 145 |
+| sensor_bracket | printed | 4.2 | 99 |
+| pod_dome | printed | 26.4 | 374 |
+| pod_shell | printed | 60.3 | 319 |
+| pod_bowl | printed | 27.3 | 258 |
+| core_plate | printed | 32.5 | 331 |
+| avionics_box | printed | 19.2 | 350 |
+| vane_1 | printed | 6.4 | 76 |
 | servo_1 | bought | 13.0 | 85 |
-| vane_2 | printed | 5.9 | 75 |
+| vane_2 | printed | 6.4 | 76 |
 | servo_2 | bought | 13.0 | 85 |
-| vane_3 | printed | 5.9 | 75 |
+| vane_3 | printed | 6.4 | 76 |
 | servo_3 | bought | 13.0 | 85 |
-| vane_4 | printed | 5.9 | 75 |
+| vane_4 | printed | 6.4 | 76 |
 | servo_4 | bought | 13.0 | 85 |
-| leg_1 | printed | 17.9 | 78 |
-| pylon_1 | printed | 9.7 | 235 |
-| leg_2 | printed | 14.4 | 73 |
-| pylon_2 | printed | 9.7 | 235 |
-| leg_3 | printed | 14.4 | 73 |
-| pylon_3 | printed | 9.7 | 235 |
-| leg_4 | printed | 14.4 | 73 |
-| pylon_4 | printed | 9.7 | 235 |
+| leg_1 | printed | 13.1 | 67 |
+| pylon_1 | printed | 9.0 | 236 |
+| leg_2 | printed | 13.1 | 67 |
+| pylon_2 | printed | 9.0 | 236 |
+| leg_3 | printed | 13.1 | 67 |
+| pylon_3 | printed | 9.0 | 236 |
+| leg_4 | printed | 13.1 | 67 |
+| pylon_4 | printed | 9.0 | 236 |
 | motor_upper | bought | 33.0 | 159 |
 | motor_lower | bought | 33.0 | 115 |
 | prop_upper | bought | 4.5 | 175 |
 | prop_lower | bought | 4.5 | 99 |
 | esc_4in1 | bought | 7.2 | 137 |
-| battery | bought | 185.0 | 298 |
+| battery | bought | 185.0 | 291 |
 | teensy41 | bought | 6.0 | 348 |
 | receiver_bec | bought | 12.0 | 349 |
-| imu_bno085 | bought | 3.0 | 246 |
-| range_flow_sensors | bought | 5.0 | 89 |
-| tether_eye | bought | 12.0 | 376 |
+| imu_bno085 | bought | 3.0 | 334 |
+| range_flow_sensors | bought | 5.0 | 87 |
+| tether_eye | bought | 9.0 | 386 |
 | power lead, pylon 1 (+) | allowance | 15.0 | 225 |
 | power lead, pylon 3 (-) | allowance | 15.0 | 225 |
 | signal harness, pylon 2 | allowance | 8.0 | 225 |
@@ -49,18 +51,18 @@ catalogue masses (CONFIRM by weighing); wiring and hardware are allowances.
 | screws, inserts (duct) | allowance | 18.0 | 115 |
 | screws, inserts, strap (pod) | allowance | 14.0 | 320 |
 
-**Total: 962 g** (printed 477 g, bought 357 g, wiring and hardware allowance 128 g)
+**Total: 989 g** (printed 506 g, bought 354 g, wiring and hardware allowance 128 g)
 
-**Centre of mass:** x = 0.68 mm, y = 0.71 mm, z = 209.8 mm above the floor (HARD limit: within ±2 mm of the axis)
+**Centre of mass:** x = 0.67 mm, y = 0.86 mm, z = 209.2 mm above the floor (HARD limit: within ±2 mm of the axis)
 
 **Inertia about the centre of mass (kg·m²):**
 
 | | x | y | z |
 |---|---:|---:|---:|
-| x | 0.011292 | -0.000086 | 0.000057 |
-| y | -0.000086 | 0.011294 | 0.000052 |
-| z | 0.000057 | 0.000052 | 0.002986 |
+| x | 0.011644 | -0.000090 | 0.000047 |
+| y | -0.000090 | 0.011622 | 0.000069 |
+| z | 0.000047 | 0.000069 | 0.003171 |
 
 **Vane hinge line below the COM:** 130 mm  
-**Vane centre radius:** 34.5 mm  
-**Vane area:** 1770 mm² each
+**Vane centre radius:** 37.0 mm  
+**Vane area:** 1620 mm² each

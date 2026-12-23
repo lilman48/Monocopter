@@ -16,7 +16,7 @@ def _check(report, name):
 
 
 def test_thrust_to_weight(p):
-    assert thrust_to_weight(p) == pytest.approx(2.47, rel=1e-2)
+    assert thrust_to_weight(p) == pytest.approx(2.42, rel=1e-2)
     assert _check(sizing_report(p), "thrust_to_weight").passed is True
 
 
@@ -27,7 +27,7 @@ def test_weak_motor_fails(p):
 
 def test_angular_accel(p):
     report = sizing_report(p)
-    assert _check(report, "roll_accel_max").value == pytest.approx(8.76, rel=2e-2)
-    assert _check(report, "pitch_accel_max").value == pytest.approx(8.76, rel=2e-2)
-    assert _check(report, "yaw_accel_max").value == pytest.approx(17.6, rel=2e-2)
+    assert _check(report, "roll_accel_max").value == pytest.approx(7.96, rel=2e-2)
+    assert _check(report, "pitch_accel_max").value == pytest.approx(7.96, rel=2e-2)
+    assert _check(report, "yaw_accel_max").value == pytest.approx(16.63, rel=2e-2)
     assert _check(report, "yaw_accel_max").passed is None

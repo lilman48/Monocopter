@@ -24,6 +24,8 @@ class CrsfParser {
   float unit(int ch) const { return 0.5f * (norm(ch) + 1.0f); }
 
   uint8_t linkQuality() const { return lq_; }
+  // True once the receiver has sent at least one link-statistics frame.
+  bool hasLinkStats() const { return stats_seen_; }
   int8_t rssiDbm() const { return rssi_; }
   uint32_t goodFrames() const { return good_; }
   uint32_t badFrames() const { return bad_; }
@@ -36,6 +38,7 @@ class CrsfParser {
   int need_ = 0;
   uint16_t ch_[kChannels] = {};
   uint8_t lq_ = 0;
+  bool stats_seen_ = false;
   int8_t rssi_ = 0;
   uint32_t good_ = 0, bad_ = 0;
   bool last_was_rc_ = false;

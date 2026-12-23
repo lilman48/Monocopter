@@ -47,6 +47,7 @@ Setpoint sp;
 bool airborne_request = false;  // altitude modes: false = sit on the ground at idle
 float throttle_sent = 0;
 float last_range = 0;
+uint32_t last_range_us = 0;
 float vbat = 0;
 float u[N_INPUT] = {0, 0, 0, 0, 0};
 uint32_t last_rc_us = 0;
@@ -70,7 +71,7 @@ void outputsOff() {
 
 void outputsOn(const float cmd[N_INPUT]) {
   for (int i = 0; i < 4; ++i) hw::servoWriteMicros(i, vaneToMicros(cmd[i], cfg::SERVO_CAL[i]));
-  throttle_sent = omegaToThrottle(cmd[OMEGA_CMD], vbat, cfg::MOTOR_MAP);
+  throttle_sent = fminf(omegaToThrottle(cmd[OMEGA_CMD], vbat, cfg::MOTOR_MAP), cfg::MAX_THROTTLE);
   const uint16_t d = dshotThrottle(throttle_sent);
   // Both motors get the same command: the counter-rotating pair cancels torque,
   // and the vanes do all the steering (including yaw).
@@ -117,7 +118,13 @@ void controlStep() {
   // ---- Pilot inputs -----------------------------------------------------
   // Stick directions: pitch forward = lean toward body +x (vane 1),
   // roll right = lean toward body -y, yaw right = turn clockwise from above.
-  const bool rc_ok = (now - last_rc_us) < kRcFreshUs;
+  // ExpressLRS keeps sending its last channels for a moment after the link
+  // drops (and forever if its failsafe is set to "Last position"), so once the
+  // receiver reports link statistics, also require a nonzero link quality.
+  // Set the receiver's failsafe to "No Pulses" (docs/build-guide.md).
+  const bool rc_ok = (now - last_rc_us) < kRcFreshUs &&
+                     (!rc.hasLinkStats() || rc.linkQuality() > 0);
+  const bool range_fresh = range_ok && (now - last_range_us) < cfg::RANGE_FRESH_US;
   const float st_roll = deadband(rc.norm(cfg::CH_ROLL));
   const float st_pitch = deadband(rc.norm(cfg::CH_PITCH));
   const float st_thr = rc.unit(cfg::CH_THROTTLE);
@@ -135,13 +142,20 @@ void controlStep() {
   si.tilt_rad = acosf(clampf(cosf(x[ROLL]) * cosf(x[PITCH]), -1.0f, 1.0f));
   si.height_m = x[Z];
   si.cell_voltage = vbat / cfg::BATTERY_CELLS;
-  si.altitude_mode = (mode != FlightMode::ATTITUDE) && range_ok;
+  si.altitude_mode = (mode != FlightMode::ATTITUDE) && range_fresh;
   safety.update(si, kDt);
   if (safety.justArmed()) onArmed(x);
 
-  if (rc_ok && new_mode != mode) {
-    onModeChange(mode, new_mode, x);
-    mode = new_mode;
+  // Mode switch. While armed, the vehicle never drops back to ATTITUDE (whose
+  // throttle comes straight from the stick, usually centred in the altitude
+  // modes, so the switch would cut thrust in mid air), and it only enters an
+  // altitude mode with a fresh height reading. See nextMode() in modes.h.
+  if (rc_ok) {
+    const FlightMode next = nextMode(mode, new_mode, safety.motorsMayRun(), range_fresh);
+    if (next != mode) {
+      onModeChange(mode, next, x);
+      mode = next;
+    }
   }
 
   // ---- Control ------------------------------------------------------------
@@ -263,10 +277,6 @@ void setup() {
   Serial.begin(115200);
   hw::dshotBegin();
   hw::servosBegin();
-  for (int i = 0; i < 200; ++i) {  // ESCs need "motor stopped" frames to start up
-    hw::dshotWrite(0, 0);
-    delay(2);
-  }
   Serial1.begin(cfg::CRSF_BAUD);
   analogReadResolution(12);
   pinMode(cfg::PIN_BUZZER, OUTPUT);
@@ -275,6 +285,13 @@ void setup() {
   range_ok = hw::rangeBegin();
   flow_ok = hw::flowBegin();
   log_ok = hw::logBegin();
+  // ESCs arm after a stretch of "motor stopped" frames. Send them last, so no
+  // long gap (sensor start-up takes up to a second) follows before the loop
+  // keeps sending them every 5 ms.
+  for (int i = 0; i < 250; ++i) {
+    hw::dshotWrite(0, 0);
+    delay(2);
+  }
   Serial.printf("monocopter: imu %s, range %s, flow %s, log %s\n", imu_ok ? "ok" : "FAIL",
                 range_ok ? "ok" : "FAIL", flow_ok ? "ok" : "missing", log_ok ? hw::logName() : "FAIL");
   if (!imu_ok) Serial.println("IMU failed: the vehicle will refuse to arm.");
@@ -303,6 +320,7 @@ void loop() {
   float r = 0;
   if (range_ok && hw::rangeRead(r)) {
     last_range = r;
+    last_range_us = micros();
     est.updateRange(r);
   }
 

@@ -42,9 +42,9 @@ python -m monocopter_sim report
 
 | Check | Value | Meaning |
 |---|---|---|
-| Thrust-to-weight | 2.49 (min 2.0) ✅ | Full throttle lifts 2.5× the vehicle's weight — margin for climbing and control |
-| Max roll/pitch acceleration | 8.7 rad/s² | How hard the vanes can tip the vehicle at hover |
-| Max yaw acceleration | 17.5 rad/s² | How hard the vanes can spin it |
+| Thrust-to-weight | 2.42 (min 2.0) ✅ | Full throttle on a full pack lifts 2.4× the vehicle's weight, margin for climbing and control (about 1.9× near the end of a flight, as the pack voltage drops) |
+| Max roll/pitch acceleration | 8.0 rad/s² | How hard the vanes can tip the vehicle at hover |
+| Max yaw acceleration | 16.6 rad/s² | How hard the vanes can spin it |
 
 ## Designing the controller (LQR)
 

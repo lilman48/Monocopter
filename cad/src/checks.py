@@ -11,11 +11,12 @@ from dims import D
 # Parts that are meant to touch or nest (bolted joints, parts on their mounts).
 EXPECTED = {
     frozenset(p) for p in [
-        ("duct", "motor_hub"), ("motor_hub", "motor_upper"), ("motor_hub", "motor_lower"),
+        ("duct", "motor_hub"), ("motor_hub", "motor_hub_top"), ("motor_hub_top", "motor_upper"),
+        ("motor_hub", "motor_lower"), ("esc_4in1", "motor_hub"),
         ("motor_upper", "prop_upper"), ("motor_lower", "prop_lower"),
-        ("pod_shell", "pod_dome"), ("pod_shell", "core_plate"), ("pod_shell", "pod_bowl"),
+        ("pod_shell", "pod_bowl"),
         ("core_plate", "avionics_box"), ("core_plate", "battery"), ("core_plate", "tether_eye"),
-        ("avionics_box", "tether_eye"), ("pod_dome", "tether_eye"), ("core_plate", "imu_bno085"),
+        ("avionics_box", "tether_eye"), ("pod_dome", "tether_eye"),
         ("avionics_box", "teensy41"), ("avionics_box", "receiver_bec"),
     ]
 }
@@ -33,7 +34,9 @@ def _expected(a: str, b: str) -> bool:
         return True  # horn bolts to the vane stub
     if pair == {"vane", "duct"}:
         return False
-    if pair == {"leg", "range"}:
+    if pair == {"sensor", "range"}:
+        return True
+    if pair == {"leg", "sensor"} and a.endswith("_1") or b.endswith("_1") and pair == {"leg", "sensor"}:
         return True
     if pair == {"pylon", "pod"}:
         return True
@@ -58,6 +61,11 @@ def interferences(deflect_deg: float, min_mm3: float = 1.0):
     return hits
 
 
+# All four vanes together, and neighbours in opposite directions (worst case
+# near the centre, where the inner tips are closest).
+DEFLECTION_CASES = (0.0, 25.0, -25.0, (25.0, -25.0, 25.0, -25.0))
+
+
 def clearances() -> list[tuple[str, float, str, str]]:
     d = D
     return [
@@ -80,10 +88,10 @@ if __name__ == "__main__":
     total = 0
     for name, v, unit, req in clearances():
         print(f"{name:34s}{v:8.1f} {unit:3s} {req}")
-    for deflect in (0.0, 25.0, -25.0):
+    for deflect in DEFLECTION_CASES:
         hits = interferences(deflect)
         total += len(hits)
-        print(f"vanes at {deflect:+.0f} deg: {len(hits)} unexpected interference(s)")
+        print(f"vanes at {deflect}: {len(hits)} unexpected interference(s)")
         for a, b, v in hits:
             print(f"   {a} x {b}: {v:.1f} mm3")
     if "--strict" in sys.argv and total:

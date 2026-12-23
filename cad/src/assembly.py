@@ -34,10 +34,15 @@ PCB_BLUE = (0.10, 0.25, 0.55)
 BATT = (0.20, 0.35, 0.80)
 
 
-def build(vane_deflect_deg: float = 0.0) -> list[Item]:
+def build(vane_deflect_deg=0.0) -> list[Item]:
+    """vane_deflect_deg: one angle for all four vanes, or a list of four."""
+    defl = (list(vane_deflect_deg) if isinstance(vane_deflect_deg, (list, tuple))
+            else [vane_deflect_deg] * 4)
     items: list[Item] = [
         Item("duct", P.duct(), GREY, "printed", fill=1.0, group="duct"),
         Item("motor_hub", P.motor_hub(), DARK, "printed", fill=0.8, group="hub"),
+        Item("motor_hub_top", P.motor_hub_top(), DARK, "printed", fill=0.8, group="hub"),
+        Item("sensor_bracket", P.sensor_bracket(45.0), DARK, "printed", fill=0.8, group="legs"),
         Item("pod_dome", P.pod_dome(), GREY, "printed", fill=1.0, group="dome"),
         Item("pod_shell", P.pod_shell(), DARK, "printed", fill=1.0, group="shell"),
         Item("pod_bowl", P.pod_bowl(), GREY, "printed", fill=1.0, group="bowl"),
@@ -45,7 +50,7 @@ def build(vane_deflect_deg: float = 0.0) -> list[Item]:
         Item("avionics_box", P.avionics_box(), DARK, "printed", fill=1.0, group="core"),
     ]
     for i, ang in enumerate(VANE_ANGLES, start=1):
-        items.append(Item(f"vane_{i}", P.vane(ang, vane_deflect_deg), ORANGE, "printed",
+        items.append(Item(f"vane_{i}", P.vane(ang, defl[i - 1]), ORANGE, "printed",
                           fill=0.9, group="vanes"))
         items.append(Item(f"servo_{i}", P.servo(ang), BLACK, "bought", 13.0, group="duct"))
     for i, ang in enumerate(DIAG_ANGLES, start=1):
@@ -62,7 +67,7 @@ def build(vane_deflect_deg: float = 0.0) -> list[Item]:
         Item("receiver_bec", P.receiver_bec(), BLACK, "bought", 12.0, group="core"),
         Item("imu_bno085", P.imu_board(), PCB_BLUE, "bought", 3.0, group="core"),
         Item("range_flow_sensors", P.sensors(), PCB_GREEN, "bought", 5.0, group="legs"),
-        Item("tether_eye", P.tether_eye(), STEEL, "bought", 12.0, group="core"),
+        Item("tether_eye", P.tether_eye(), STEEL, "bought", 9.0, group="core"),
     ]
     return items
 

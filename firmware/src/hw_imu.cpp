@@ -12,7 +12,7 @@ static sh2_SensorValue_t ev;
 static bool enableReports() {
   return bno.enableReport(SH2_GAME_ROTATION_VECTOR, cfg::IMU_REPORT_US) &&
          bno.enableReport(SH2_GYROSCOPE_CALIBRATED, cfg::IMU_REPORT_US) &&
-         bno.enableReport(SH2_LINEAR_ACCELERATION, cfg::IMU_REPORT_US);
+         bno.enableReport(SH2_LINEAR_ACCELERATION, cfg::IMU_ACCEL_REPORT_US);
 }
 
 bool imuBegin() {

@@ -8,6 +8,7 @@
 #include "flight_math.h"
 #include "gains_generated.h"
 #include "log_format.h"
+#include "modes.h"
 #include "safety.h"
 
 using namespace mono;
@@ -110,15 +111,51 @@ TEST(range_is_tilt_corrected_and_converges) {
   Quat level;
   float rates[3] = {0, 0, 0};
   est.updateAttitude(level, rates);
-  for (int k = 0; k < 100; ++k) est.updateRange(0.588f);
+  for (int k = 0; k < 100; ++k) est.updateRange(0.5865f);
   CHECK_NEAR(est.height(), 0.5f, 1e-3);
-  // 30 deg roll: slant range is longer, height is the same
+  // 30 deg pitch: slant range is longer, height is the same
   Quat tilted;
   tilted.w = cosf(0.2618f);
-  tilted.x = sinf(0.2618f);
+  tilted.y = sinf(0.2618f);
   est.updateAttitude(tilted, rates);
-  for (int k = 0; k < 100; ++k) est.updateRange(0.588f / cosf(0.5236f));
+  const EstimatorConfig c;
+  const float h_sensor = 0.5f + c.com_z - c.range_pos[0] * sinf(0.5236f) +
+                         (c.range_pos[2] - c.com_z) * cosf(0.5236f);
+  for (int k = 0; k < 100; ++k) est.updateRange(h_sensor / cosf(0.5236f));
   CHECK_NEAR(est.height(), 0.5f, 2e-3);
+}
+
+TEST(range_lever_arm_is_corrected) {
+  // The sensor is ~0.1 m off the axis: a 10 deg roll moves it 1.3 cm up or
+  // down. The estimate of the vehicle's height must not change.
+  Estimator est;
+  float rates[3] = {0, 0, 0};
+  Euler e;
+  est.updateAttitude(e, rates);
+  const float level = est.heightFromRange(0.5865f);
+  CHECK_NEAR(level, 0.5f, 1e-4);
+  e.roll = 0.1745f;
+  est.updateAttitude(e, rates);
+  // Geometry: the sensor rises by sy*sin(roll) (plus a tiny sz term); the beam
+  // is slanted, so it reads (h_sensor)/cos(roll).
+  const EstimatorConfig c;
+  // COM height for "z = 0.5" is 0.5 + com_z; the sensor sits at (s - c) from it.
+  const float cz = 0.5f + c.com_z;
+  const float h_sensor = cz + c.range_pos[1] * sinf(0.1745f) +
+                         (c.range_pos[2] - c.com_z) * cosf(0.1745f);
+  CHECK_NEAR(est.heightFromRange(h_sensor / cosf(0.1745f)), 0.5f, 1e-4);
+}
+
+TEST(mode_switch_rules) {
+  using M = FlightMode;
+  CHECK(nextMode(M::ALT_HOLD, M::ATTITUDE, false, true) == M::ATTITUDE);  // disarmed: anything
+  CHECK(nextMode(M::ALT_HOLD, M::ATTITUDE, true, true) == M::ALT_HOLD);   // armed: refused
+  CHECK(nextMode(M::POS_HOLD, M::ATTITUDE, true, true) == M::POS_HOLD);
+  CHECK(nextMode(M::ATTITUDE, M::ALT_HOLD, true, false) == M::ATTITUDE);  // no range: refused
+  CHECK(nextMode(M::ATTITUDE, M::ALT_HOLD, true, true) == M::ALT_HOLD);
+  CHECK(nextMode(M::ALT_HOLD, M::POS_HOLD, true, false) == M::POS_HOLD);
+  CHECK(nextMode(M::ATTITUDE, M::ALT_HOLD, false, false) == M::ATTITUDE);  // can't arm into it blind
+  CHECK(nextMode(M::ATTITUDE, M::POS_HOLD, false, true) == M::POS_HOLD);
 }
 
 TEST(range_rejects_bad_readings) {
@@ -311,6 +348,8 @@ int main() {
   RUN(altitude_integrator_is_clamped_on_the_ground);
   RUN(attitude_mode_passes_motor_speed_through);
   RUN(range_is_tilt_corrected_and_converges);
+  RUN(range_lever_arm_is_corrected);
+  RUN(mode_switch_rules);
   RUN(range_rejects_bad_readings);
   RUN(vertical_acceleration_integrates);
   RUN(crsf_decodes_channels);
