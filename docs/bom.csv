@@ -1,0 +1,21 @@
+phase,item,example part,qty,unit_usd,total_usd,notes
+2,Flight computer,PJRC Teensy 4.1,1,31.50,31.50,4.1 not 4.0: microSD slot for logs
+2,Motors,EMAX ECO II 2207 2400KV (or any 2207 2400-2600 KV),2,19.49,38.98,16x16 M3 mount; one CW thread and one CCW if offered
+2,ESC,SpeedyBee BLS 35A Mini V2 20x20 4-in-1,1,40.99,40.99,DShot600; only 2 of 4 channels used; any 20x20 35 A 4-in-1 fits
+2,Propellers,5.0 in tri-blade 5045 (true 127 mm diameter) CW + CCW pack,2,4.00,8.00,measure: 5.1 in props would break the 1.5 mm tip-gap rule
+2,Battery,4S 1500 mAh 100C LiPo (max 36 x 36 x 80 mm),1,30.00,30.00,~185 g; XT60
+2,Charger,4S balance charger (e.g. ToolkitRC M6),1,45.00,45.00,skip if you can borrow one
+2,Thrust stand,5 kg load cell + HX711 board,1,10.00,10.00,phase 2 bench test
+3,Filament,PETG 1 kg,1,18.00,18.00,~0.6 kg used
+3,Hardware,M3/M2 heat-set inserts and screws kit,1,15.00,15.00,M3 x 6/10/12 and M2 x 6
+3,Wiring,XT60 pigtail + 14 AWG + 22 AWG silicone wire + servo extensions,1,12.00,12.00,
+3,Tether eye,M8 eye bolt + nut,1,3.00,3.00,
+3,Small parts,Schottky diode (1N5817) + 10k/1.5k resistors + active buzzer,1,3.00,3.00,
+4,IMU,Adafruit BNO085 breakout (4754),1,24.95,24.95,BNO080 is end-of-life
+4,Rangefinder,Pololu VL53L1X carrier (3415),1,17.00,17.00,
+4,Servos,EMAX ES08MD II digital metal-gear micro,4,13.49,53.96,23 x 11.5 x 24 mm; 12 g; 0.10 s/60 deg at 6 V
+4,5 V regulator,UBEC 5 V / 5 A,1,10.00,10.00,powers servos and logic
+4,Receiver,ExpressLRS 2.4 GHz receiver (CRSF output),1,15.00,15.00,
+4,Transmitter,ExpressLRS radio (e.g. RadioMaster Pocket),1,70.00,70.00,needs 3 switches: arm / mode / kill; skip if you can borrow one
+7,Optical flow,PMW3901 breakout,1,15.00,15.00,only for position hold (phase 7)
+8,Ground-station link,ESP32 dev board,1,8.00,8.00,phase 8

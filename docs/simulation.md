@@ -28,11 +28,11 @@ measured or added later once there's hardware to compare against.
 ## One file of numbers
 
 Every physical number lives in [`params/vehicle.yaml`](../params/vehicle.yaml):
-mass, inertia, motor constants, duct and vane geometry. Right now most of them
-are **estimates** (marked `ESTIMATE`) based on the reference project and rough
-calculations. As the CAD matures and the thrust stand produces measurements,
-these get replaced with real values and everything below is regenerated with
-one command.
+mass, inertia, motor constants, duct and vane geometry. Mass, inertia and the
+duct and vane geometry now come from the finished CAD model (marked `CAD`, see
+[`cad/mass_properties.md`](../cad/mass_properties.md)). The motor constants are
+still **estimates** (marked `ESTIMATE`) until the thrust stand measures them;
+then everything below is regenerated with one command.
 
 ## Sizing check
 
@@ -42,9 +42,9 @@ python -m monocopter_sim report
 
 | Check | Value | Meaning |
 |---|---|---|
-| Thrust-to-weight | 2.47 (min 2.0) ✅ | Full throttle lifts 2.5× the vehicle's weight — margin for climbing and control |
-| Max roll/pitch acceleration | 8.8 rad/s² | How hard the vanes can tip the vehicle at hover |
-| Max yaw acceleration | 13.8 rad/s² | How hard the vanes can spin it |
+| Thrust-to-weight | 2.49 (min 2.0) ✅ | Full throttle lifts 2.5× the vehicle's weight — margin for climbing and control |
+| Max roll/pitch acceleration | 8.7 rad/s² | How hard the vanes can tip the vehicle at hover |
+| Max yaw acceleration | 17.5 rad/s² | How hard the vanes can spin it |
 
 ## Designing the controller (LQR)
 
@@ -68,7 +68,7 @@ for the flight computer, so they are never copied by hand.
 python -m monocopter_sim design
 ```
 
-## Results (with estimated parameters)
+## Results (CAD mass properties, estimated motor constants)
 
 **Climbing to 0.5 m.** The motor briefly hits full speed, then settles. It
 overshoots by about 5 cm and creeps back as the integral term removes the error.
@@ -93,9 +93,16 @@ every push to GitHub. It checks the physics (e.g. at hover thrust the vehicle
 neither rises nor falls; a vane pair produces pure roll), the controller
 (stability, limits, angle wrap-around), and whole simulated flights.
 
+**Software in the loop.** `test_firmware_parity.py` compiles the flight
+firmware's C++ controller, feeds it the same states as the Python controller
+along a 6-second flight (including a yaw command across the ±180° seam), and
+checks that every output agrees to within 0.1 % of the actuator's range. It
+then flies the nonlinear simulation with the C++ controller in the loop. So
+the code that will fly is the code that was simulated.
+
 ## Next steps
 
-1. Replace the estimates with real mass and inertia from the Onshape model.
+1. ~~Replace the estimates with real mass and inertia from the CAD model.~~ Done.
 2. Measure the motors' thrust curve and response time on the thrust stand.
 3. Re-run `design`, and compare the simulation against the real vehicle on the
    gimbal stand.

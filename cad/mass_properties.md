@@ -33,7 +33,7 @@ catalogue masses (CONFIRM by weighing); wiring and hardware are allowances.
 | motor_lower | bought | 33.0 | 115 |
 | prop_upper | bought | 4.5 | 175 |
 | prop_lower | bought | 4.5 | 99 |
-| esc_4in1 | bought | 14.0 | 136 |
+| esc_4in1 | bought | 7.2 | 137 |
 | battery | bought | 185.0 | 298 |
 | teensy41 | bought | 6.0 | 348 |
 | receiver_bec | bought | 12.0 | 349 |
@@ -49,17 +49,17 @@ catalogue masses (CONFIRM by weighing); wiring and hardware are allowances.
 | screws, inserts (duct) | allowance | 18.0 | 115 |
 | screws, inserts, strap (pod) | allowance | 14.0 | 320 |
 
-**Total: 969 g** (printed 477 g, bought 364 g, wiring and hardware allowance 128 g)
+**Total: 962 g** (printed 477 g, bought 357 g, wiring and hardware allowance 128 g)
 
-**Centre of mass:** x = 0.67 mm, y = 0.71 mm, z = 209.3 mm above the floor (HARD limit: within ±2 mm of the axis)
+**Centre of mass:** x = 0.68 mm, y = 0.71 mm, z = 209.8 mm above the floor (HARD limit: within ±2 mm of the axis)
 
 **Inertia about the centre of mass (kg·m²):**
 
 | | x | y | z |
 |---|---:|---:|---:|
-| x | 0.011328 | -0.000086 | 0.000057 |
-| y | -0.000086 | 0.011330 | 0.000052 |
-| z | 0.000057 | 0.000052 | 0.002987 |
+| x | 0.011292 | -0.000086 | 0.000057 |
+| y | -0.000086 | 0.011294 | 0.000052 |
+| z | 0.000057 | 0.000052 | 0.002986 |
 
 **Vane hinge line below the COM:** 130 mm  
 **Vane centre radius:** 34.5 mm  

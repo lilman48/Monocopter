@@ -51,3 +51,27 @@ def render(meshes, path, view="iso", explode=False, clip=False, size=(1600, 1800
     p.camera.zoom(zoom)
     p.screenshot(str(path))
     p.close()
+
+
+def turntable(meshes, path, frames=36, size=(560, 680), zoom=1.3):
+    """Spinning GIF of the assembly."""
+    import imageio.v2 as imageio
+
+    p = pv.Plotter(off_screen=True, window_size=size)
+    p.set_background("white")
+    p.enable_anti_aliasing("ssaa")
+    for item, mesh in meshes:
+        p.add_mesh(mesh, color=item.color, smooth_shading=True, specular=0.35,
+                   specular_power=20, ambient=0.18, diffuse=0.85)
+    p.enable_lightkit()
+    p.view_vector((1.0, -1.25, 0.5), viewup=(0, 0, 1))
+    p.reset_camera()
+    p.camera.zoom(zoom)
+    p.show(auto_close=False)
+    imgs = []
+    for _ in range(frames):
+        imgs.append(p.screenshot(return_img=True))
+        p.camera.Azimuth(360 / frames)
+        p.render()
+    p.close()
+    imageio.mimsave(str(path), imgs, duration=0.08, loop=0)

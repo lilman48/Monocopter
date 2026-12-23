@@ -149,6 +149,7 @@ def renders(items, deflected) -> None:
     render.render(duct_only, out / "duct_vanes.png", view="bottom", zoom=1.3, size=(1400, 1400))
     pod = [(it, m) for it, m in meshes if it.group in ("core",)]
     render.render(pod, out / "pod_core.png", view="iso", zoom=1.2, size=(1200, 1400))
+    render.turntable(meshes, out / "turntable.gif")
     print("  renders written")
 
 

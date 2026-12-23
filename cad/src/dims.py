@@ -42,7 +42,7 @@ class Dims:
     z_hub_low: float = 128.0       # lower plate bottom = lower motor mount face
     z_hub_high: float = 146.0      # upper plate top = upper motor mount face
     strut_t: float = 4.5           # strut thickness (tangential)
-    esc_holes: float = 20.0        # CONFIRM 20x20 4-in-1 ESC (M2), rotated 45 deg
+    esc_holes: float = 20.0        # CONFIRM 20x20 4-in-1 ESC (35x35 board, M2), rotated 45 deg
 
     # --- Thrust vanes --------------------------------------------------------
     vane_chord: float = 30.0       # TARGET

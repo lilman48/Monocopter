@@ -2,6 +2,11 @@
 
 *Status: draft for owner approval · 2026-12-09*
 
+> **Update 2026-12-23:** the detailed airframe CAD (finishing the Onshape pod
+> as a parametric model in `cad/`), wiring, parts list and flight firmware are
+> now in the repo. See [`../mechanical-design.md`](../mechanical-design.md),
+> [`../electronics.md`](../electronics.md) and [`../../firmware/`](../../firmware/).
+
 ## 1. Intent
 
 Build a flying, ducted, single-rotor ("mono-copter") drone that hovers like a

@@ -1,23 +1,23 @@
 {
-  "mass_kg": 0.9687,
+  "mass_kg": 0.9619,
   "com_mm": [
-    0.67,
+    0.68,
     0.71,
-    209.27
+    209.79
   ],
   "inertia_kg_m2": {
-    "xx": 0.011328,
-    "yy": 0.01133,
-    "zz": 0.002987,
+    "xx": 0.011292,
+    "yy": 0.011294,
+    "zz": 0.002986,
     "xy": -8.64e-05,
-    "xz": 5.65e-05,
-    "yz": 5.16e-05
+    "xz": 5.69e-05,
+    "yz": 5.2e-05
   },
-  "vane_arm_below_com_m": 0.1298,
+  "vane_arm_below_com_m": 0.1303,
   "vane_radius_from_axis_m": 0.0345,
   "vane_area_m2": 0.00177,
   "duct_inner_diameter_m": 0.131,
   "printed_g": 476.7,
-  "bought_g": 364.0,
+  "bought_g": 357.2,
   "allowance_g": 128.0
 }

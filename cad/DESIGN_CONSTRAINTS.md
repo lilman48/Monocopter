@@ -11,6 +11,11 @@ The numbers the airframe must respect. Each one is tagged:
 Use the reference project (SolidGeek/SingleRotorUAV) for ideas about *how* to
 solve a problem, not for dimensions — this design should be your own.
 
+**Status (Dec 2026):** the full airframe is modelled in [`src/dims.py`](src/dims.py)
+and checked against every HARD and TARGET row here by `src/checks.py` (run in CI).
+See [`../docs/mechanical-design.md`](../docs/mechanical-design.md) for how each
+constraint was met.
+
 ## 1. Overall
 
 | Item | Value | Tag | Why |
@@ -27,7 +32,7 @@ solve a problem, not for dimensions — this design should be your own.
 | Propeller | 5" (127 mm) diameter, tri-blade, e.g. 5045 | TARGET | Matches ~2600 KV motors on 4S |
 | Duct inner diameter | 131 mm (≈ 2 mm tip gap per side) | TARGET | Small gap = more thrust; printed parts need some clearance |
 | Tip gap | ≥ 1.5 mm per side, at the flexiest point | HARD | Props flex; a strike shatters a blade |
-| Duct wall | ≥ 2 mm; add ribs/rings rather than thickness | TARGET | Stiffness without mass |
+| Duct wall | 1.6 mm + 3 outer hoop rings (was ≥ 2 mm) | TARGET | Rings keep the bore round; saves ~28 g. Check the tip gap all round after printing |
 | Inlet lip | rounded (radius ≈ 8–12 mm) | TARGET | A sharp inlet loses thrust in a duct |
 | Prop-to-prop spacing (coaxial) | ≥ 20 mm between prop planes | TARGET | Too close = noise and lost efficiency |
 
@@ -71,7 +76,7 @@ steps. Body +x is the "front" of the vehicle — mark it on the part.
 | Teensy 4.1 | 61 × 18 mm; **no mounting holes** — design a clip/cradle | CONFIRM | |
 | microSD slot | reachable without disassembly | TARGET | You'll pull logs after every flight |
 | USB port | reachable without disassembly | TARGET | Firmware updates |
-| Battery | 4S LiPo ~1500–2200 mAh (≈ 105 × 35 × 35 mm for 2200) | CONFIRM | Removable without tools; strap + tray |
+| Battery | 4S LiPo 1500 mAh, ≤ 36 × 36 × 80 mm (stands upright in the cage) | CONFIRM | Removable without tools: 3 thumb screws hold the tail fairing |
 | Battery position | centered on the axis | HARD | Biggest single mass |
 | Antenna (RC receiver) | outside the carbon/metal parts, away from ESC wires | TARGET | Link reliability |
 | ESP32 (phase 8) | reserve ~25 × 20 mm space | TARGET | Ground station link later |

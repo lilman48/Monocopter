@@ -514,7 +514,7 @@ def servo(angle_deg: float) -> cq.Workplane:
 def esc() -> cq.Workplane:
     d = D
     return (cq.Workplane("XY").workplane(offset=d.z_hub_low + d.hub_plate_t + 3)
-            .rect(27, 27).extrude(5).rotate((0, 0, 0), (0, 0, 1), 45))
+            .rect(35, 35).extrude(5.5).rotate((0, 0, 0), (0, 0, 1), 45))
 
 
 def battery() -> cq.Workplane:
