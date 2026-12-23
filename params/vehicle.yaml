@@ -1,13 +1,17 @@
 # Physical parameters of the monocopter. SI units; key names carry the unit.
-# Values marked ESTIMATE are placeholders until replaced by CAD (Onshape mass
-# properties) or thrust-stand measurements. See params/README.md.
+# Tags:
+#   CAD       measured from the parametric CAD model (cad/mass_properties.md);
+#             regenerate with `cd cad && python src/build.py`. Weigh the real
+#             vehicle once built and update.
+#   ESTIMATE  placeholder until the thrust stand (phase 2) measures it.
+# See params/README.md.
 
-mass_kg: 0.97                         # ESTIMATE: reference build weighed 0.968 kg
+mass_kg: 0.969                        # CAD: 477 g printed + 364 g parts + 128 g wiring/hardware
 
-inertia_kg_m2:                        # ESTIMATE: solid-cylinder approximation
-  xx: 0.009
-  yy: 0.009
-  zz: 0.004
+inertia_kg_m2:                        # CAD: about the centre of mass (cross terms < 1% of these)
+  xx: 0.01133
+  yy: 0.01133
+  zz: 0.00299
 
 motor:                                # both motors combined (coaxial pair)
   thrust_coeff_n_per_rad_s2: 1.75e-6  # ESTIMATE: 2 x ~1.2 kgf at ~35k rpm
@@ -15,13 +19,13 @@ motor:                                # both motors combined (coaxial pair)
   omega_max_rad_s: 3665               # ESTIMATE: ~35k rpm loaded on 4S
 
 duct:
-  inner_diameter_m: 0.13              # ESTIMATE: 5" props + tip clearance
+  inner_diameter_m: 0.131             # CAD: 127 mm (5.0") props + 2 mm tip gap per side
 
 vanes:
-  area_m2: 0.0018                     # ESTIMATE: 30 mm chord x 60 mm span
+  area_m2: 0.00177                    # CAD: 30 mm chord x 59 mm span, NACA 0012
   lift_slope_per_rad: 3.5             # ESTIMATE: low-aspect-ratio thin airfoil
-  arm_below_com_m: 0.10               # ESTIMATE: COM to vane hinge line
-  radius_from_axis_m: 0.035           # ESTIMATE: motor axis to vane center
+  arm_below_com_m: 0.130              # CAD: COM (z = 209 mm) to vane hinge line (z = 79.5 mm)
+  radius_from_axis_m: 0.0345          # CAD: motor axis to vane span centre
   max_angle_rad: 0.1745               # +/-10 deg, linear lift region
 
 environment:

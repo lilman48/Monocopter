@@ -29,5 +29,5 @@ def test_angular_accel(p):
     report = sizing_report(p)
     assert _check(report, "roll_accel_max").value == pytest.approx(8.76, rel=2e-2)
     assert _check(report, "pitch_accel_max").value == pytest.approx(8.76, rel=2e-2)
-    assert _check(report, "yaw_accel_max").value == pytest.approx(13.8, rel=2e-2)
+    assert _check(report, "yaw_accel_max").value == pytest.approx(17.6, rel=2e-2)
     assert _check(report, "yaw_accel_max").passed is None

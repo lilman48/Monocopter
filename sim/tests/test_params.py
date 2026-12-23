@@ -18,10 +18,10 @@ def _write_modified(params_dir: Path, tmp_path: Path, edit) -> Path:
 
 def test_loads_repo_files(params_dir):
     p = load_vehicle_params(params_dir / "vehicle.yaml")
-    assert p.mass_kg == 0.97
-    assert p.duct_area_m2 == pytest.approx(math.pi * 0.13**2 / 4)
-    assert p.hover_omega_rad_s == pytest.approx(math.sqrt(0.97 * 9.81 / 1.75e-6))
-    expected = 9.5157 * 0.0018 * 3.5 / (2 * 0.013273)
+    assert p.mass_kg == 0.969
+    assert p.duct_area_m2 == pytest.approx(math.pi * 0.131**2 / 4)
+    assert p.hover_omega_rad_s == pytest.approx(math.sqrt(0.969 * 9.81 / 1.75e-6))
+    expected = 0.969 * 9.81 * 0.00177 * 3.5 / (2 * math.pi * 0.131**2 / 4)
     assert p.vane_lift_per_rad(p.weight_n) == pytest.approx(expected, rel=1e-3)
 
 

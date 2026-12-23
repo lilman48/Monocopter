@@ -1,0 +1,23 @@
+{
+  "mass_kg": 0.9687,
+  "com_mm": [
+    0.67,
+    0.71,
+    209.27
+  ],
+  "inertia_kg_m2": {
+    "xx": 0.011328,
+    "yy": 0.01133,
+    "zz": 0.002987,
+    "xy": -8.64e-05,
+    "xz": 5.65e-05,
+    "yz": 5.16e-05
+  },
+  "vane_arm_below_com_m": 0.1298,
+  "vane_radius_from_axis_m": 0.0345,
+  "vane_area_m2": 0.00177,
+  "duct_inner_diameter_m": 0.131,
+  "printed_g": 476.7,
+  "bought_g": 364.0,
+  "allowance_g": 128.0
+}

@@ -60,18 +60,18 @@ def _lift(p):
 
 def test_all_vanes_yaw(p):
     force, torque = vane_wrench(p.weight_n, np.array([0.1] * 4), p)
-    np.testing.assert_allclose(torque, [0, 0, 4 * 0.035 * _lift(p)], atol=1e-12)
+    np.testing.assert_allclose(torque, [0, 0, 4 * p.vane_radius_from_axis_m * _lift(p)], atol=1e-12)
     np.testing.assert_allclose(force, 0, atol=1e-12)
 
 
 def test_roll_pair(p):
     _, torque = vane_wrench(p.weight_n, np.array([0.1, 0, -0.1, 0]), p)
-    np.testing.assert_allclose(torque, [2 * 0.10 * _lift(p), 0, 0], atol=1e-12)
+    np.testing.assert_allclose(torque, [2 * p.vane_arm_below_com_m * _lift(p), 0, 0], atol=1e-12)
 
 
 def test_pitch_pair(p):
     _, torque = vane_wrench(p.weight_n, np.array([0, 0.1, 0, -0.1]), p)
-    np.testing.assert_allclose(torque, [0, 2 * 0.10 * _lift(p), 0], atol=1e-12)
+    np.testing.assert_allclose(torque, [0, 2 * p.vane_arm_below_com_m * _lift(p), 0], atol=1e-12)
 
 
 def test_motor_lag(p):
