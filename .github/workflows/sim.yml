@@ -1,11 +1,12 @@
-name: Simulation
+name: CI
 
 on:
   push:
   pull_request:
 
 jobs:
-  test:
+  sim:
+    name: Simulation + firmware parity
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -14,7 +15,39 @@ jobs:
           python-version: "3.11"
       - name: Install
         run: pip install -e "sim[dev]"
-      - name: Test
+      - name: Test (includes the C++ controller vs Python check)
         run: pytest sim/tests
       - name: Check generated gains are up to date
         run: python -m monocopter_sim design --check
+
+  firmware:
+    name: Firmware
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Host tests of the flight core
+        run: make -C firmware/test_host
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('firmware/platformio.ini') }}
+      - name: Install PlatformIO
+        run: pip install platformio
+      - name: Build for Teensy 4.1
+        run: pio run -d firmware -e teensy41
+
+  cad:
+    name: CAD fit checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CadQuery
+        run: pip install cadquery numpy
+      - name: Interference and clearance checks
+        run: cd cad/src && python checks.py --strict

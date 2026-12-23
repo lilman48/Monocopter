@@ -75,10 +75,16 @@ def clearances() -> list[tuple[str, float, str, str]]:
 
 
 if __name__ == "__main__":
+    import sys
+
+    total = 0
     for name, v, unit, req in clearances():
         print(f"{name:34s}{v:8.1f} {unit:3s} {req}")
     for deflect in (0.0, 25.0, -25.0):
         hits = interferences(deflect)
+        total += len(hits)
         print(f"vanes at {deflect:+.0f} deg: {len(hits)} unexpected interference(s)")
         for a, b, v in hits:
             print(f"   {a} x {b}: {v:.1f} mm3")
+    if "--strict" in sys.argv and total:
+        raise SystemExit(1)
